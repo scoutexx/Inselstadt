@@ -123,7 +123,10 @@ export function update(t, dt, focus) {
   if (ac) rainGain.gain.value = wet*0.15;
   frames++; if (t - since > 1000) { $('fps').textContent = `${frames} FPS, ${Math.floor(hour)} Uhr, ${name}`; frames = 0; since = t; }
 }
-export const render = () => composer.render();
+export const render = () => {
+  if (bloom.enabled) composer.render();
+  else renderer.render(scene, cam);
+};
 
 const ease = (o, key, v, k) => o[key] += (v - o[key]) * k;
 const turnTo = (o, v, k) => o.rotation.y += Math.atan2(Math.sin(v - o.rotation.y), Math.cos(v - o.rotation.y)) * k;
