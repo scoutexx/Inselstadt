@@ -109,7 +109,7 @@ export function update(t, dt, focus) {
   if (wi === 3 && R() < dt*0.15) { flash = 1; if (ac) { const [s,g] = noise(150, 1); g.gain.setTargetAtTime(0, ac.currentTime+0.3, 0.6); s.stop(ac.currentTime+3); } }
   flash = Math.max(0, flash - dt*4); hemi.intensity = 0.35 + 0.8*day + flash*5;
   scene.fog.color.set(0x0a1020).lerp(new THREE.Color(over ? 0x7d8994 : 0xa9c8dd), day); scene.fog.far = far; scene.background.copy(scene.fog.color); sky.visible = over < 0.5;
-  if (t - envAt > 4000) { envAt = t; const old = env; sky.visible = true; env = pmrem.fromScene(envScene); scene.environment = env.texture; old?.dispose(); sky.visible = over < 0.5; }
+  if (t - envAt > (isCoarse ? 60000 : 15000)) { envAt = t; const old = env; sky.visible = true; env = pmrem.fromScene(envScene); scene.environment = env.texture; old?.dispose(); sky.visible = over < 0.5; }
   scene.environmentIntensity = 0.15 + 0.5*day;
   fronts.forEach(m => m.emissiveIntensity = night*1.2); bulb.emissiveIntensity = night*4;
   const phase = Math.floor(Date.now()/4000) % 4; signal.forEach((m,i) => m.emissiveIntensity = i === [0,1,2,1][phase] ? 3 : 0);
