@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d3b4f">
+<meta name="description" content="Inselstadt – eine gemeinsame 3D-Open-World.">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>Inselstadt</title>
+<style>
+:root{color-scheme:dark;--panel:#0d263bdc;--accent:#ffd166}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:#0d3b4f;touch-action:none}
+canvas{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none;z-index:0}
+.box{position:fixed;background:var(--panel);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:10px 14px;border:1px solid #ffffff20;border-radius:12px;z-index:2;max-width:calc(100vw - 20px)}
+#menu{inset:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:24px max(8vw,20px);background:linear-gradient(145deg,#123f5cdd,#1c6e8cdd 55%,#f2a65add);z-index:10;max-width:none}
+#menu>*{max-width:360px;width:100%}h1{font-size:clamp(42px,8vw,68px);line-height:1;margin:0;text-shadow:0 4px 20px #0005}
+input,button,select{font:inherit;padding:11px 13px;border:0;border-radius:9px;min-height:42px}
+input,select{background:#ffffffed;color:#172633}button{background:var(--accent);color:#18232b;font-weight:700;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+#settings{top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 16px)}
+#hud{top:86px;left:10px;white-space:pre-line}#list{top:86px;right:10px;white-space:pre-line;max-height:30vh;overflow:auto}
+#map{position:fixed;right:10px;bottom:max(10px,env(safe-area-inset-bottom));border-radius:10px;z-index:2;width:160px;height:110px;max-width:26vw;max-height:18vh}
+#chat{left:10px;bottom:max(10px,env(safe-area-inset-bottom));width:min(280px,48vw)}#log{max-height:100px;overflow:hidden}#msg{width:100%;padding:7px}
+#mobileControls{display:none;position:fixed;inset:0;z-index:4;pointer-events:none}
+#stickBase{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:#102b3b66;border:2px solid #ffffff55;pointer-events:auto;touch-action:none}
+#stickKnob{position:absolute;width:54px;height:54px;left:37px;top:37px;border-radius:50%;background:#ffffffa8;border:2px solid #fff;box-shadow:0 3px 12px #0006;pointer-events:none}
+#actions{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(22px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(2,64px);gap:10px;pointer-events:auto}
+.action{width:64px;height:58px;padding:5px;border-radius:18px;background:#102b3bcc;color:white;border:1px solid #ffffff80;font-size:12px;touch-action:none}
+.action.primary{background:#d99b35e8;color:#18232b}
+#mobileHint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:11px;color:#fff9;text-shadow:0 1px 3px #000;white-space:nowrap}
+@media (pointer:coarse),(max-width:800px){#mobileControls{display:block}#settings{top:max(6px,env(safe-area-inset-top));font-size:12px;padding:6px 8px}#settings select{min-height:34px;padding:5px 7px;font-size:12px}#settings input{min-height:24px}#hud{top:58px;left:8px;font-size:12px;padding:7px 9px}#list{top:58px;right:8px;font-size:11px;padding:7px 9px;max-height:22vh}#chat{left:8px;bottom:max(8px,env(safe-area-inset-bottom));width:min(190px,42vw);font-size:12px}#chat #msg{min-height:34px}#map{right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:100px;height:72px}#menu p{font-size:13px;line-height:1.45}}
+@media (orientation:portrait) and (pointer:coarse){#stickBase{width:118px;height:118px}#stickKnob{left:32px;top:32px}#actions{grid-template-columns:repeat(2,58px)}.action{width:58px;height:54px}}
+</style>
+</head>
+<body>
+<div id="menu" class="box"><h1>Inselstadt</h1><input id="name" placeholder="Dein Name" maxlength="16" autocomplete="nickname"><input id="room" placeholder="Raumcode (leer = öffentlich)" maxlength="24"><button id="play">Spielen</button>
+<p>PC: WASD bewegen/fahren, Shift rennen, Leertaste springen/Handbremse, E ein-/aussteigen, R reparieren, V Kamera. Mobil: Joystick, Aktionsbuttons und rechts wischen zum Umsehen.</p></div>
+<div id="settings" class="box"><select id="q" aria-label="Grafikqualität"><option value="low">Niedrig</option><option value="medium">Mittel</option><option value="high" selected>Hoch</option><option value="ultra">Ultra</option></select><select id="time" aria-label="Tageszeit"><option value="auto">Zeit: auto</option><option value="12">Mittag</option><option value="18">Abend</option><option value="0">Nacht</option></select><select id="wx" aria-label="Wetter"><option value="auto">Wetter: auto</option><option value="0">Sonnig</option><option value="1">Bewölkt</option><option value="2">Regen</option><option value="3">Gewitter</option><option value="4">Nebel</option></select><label>Maus <input id="sens" type="range" min="1" max="12" value="5"></label><span id="fps"></span></div>
+<div id="hud" class="box"></div><div id="list" class="box"></div><div id="chat" class="box"><div id="log"></div><input id="msg" placeholder="Nachricht" maxlength="200"></div><canvas id="map" width="160" height="110"></canvas>
+<div id="mobileControls" aria-label="Touch-Steuerung"><div id="stickBase"><div id="stickKnob"></div></div><div id="actions"><button class="action primary" data-action="gas">GAS</button><button class="action" data-action="brake">BREMS</button><button class="action" data-action="use">EIN/AUS</button><button class="action" data-action="repair">REPAIR</button><button class="action" data-action="camera">KAMERA</button><button class="action" data-action="first">ANSICHT</button></div><div id="mobileHint">Rechte Bildschirmseite wischen: Kamera</div></div>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/addons/"}}</script><script type="module" src="client.js"></script>
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(err => console.warn('PWA-Cache nicht verfügbar:', err)));
+}
+</script>
+</body></html>
