@@ -37,7 +37,7 @@ const water = std({ color: 0x0c4f6e, roughness: 0.12, metalness: 0.6 });
 water.onBeforeCompile = s => { Object.assign(s.uniforms, wave); s.vertexShader = 'uniform float uT,uA;\n' + s.vertexShader
   .replace('#include <beginnormal_vertex>', 'float wa=position.x*0.09+uT, wb=position.y*0.13+uT*1.3; vec3 objectNormal=normalize(vec3(-cos(wa)*uA*0.5,-cos(wb)*uA*0.7,1.0));')
   .replace('#include <begin_vertex>', 'vec3 transformed=position+vec3(0.,0.,(sin(wa)+sin(wb))*uA);'); };
-mesh(new THREE.PlaneGeometry(3000,3000,300,300), water, 0,-1.4,0).rotation.x = -Math.PI/2;
+mesh(new THREE.PlaneGeometry(3000,3000,120,120), water, 0,-1.4,0).rotation.x = -Math.PI/2;
 
 // Boden, Straßen
 mesh(box(400,2,400), std({ map: grain('#8d8f86', 50) }), 0,-1,0);
